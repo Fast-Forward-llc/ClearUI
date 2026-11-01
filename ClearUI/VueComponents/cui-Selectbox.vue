@@ -107,7 +107,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
         },
         watch: {
             open(newVal) {
-                console.log('open-newVal: ', newVal);
                 if (newVal) this.$refs.list.show();
                 else this.$refs.list.close();
             },
@@ -152,7 +151,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 return !this.textField ? item : item[this.textField];
             },
             itemFromValue(val) {
-                console.log("itemFromValue: ", val, !this.listItems);
                 if (this.firstItem) {
                     if (this.listItemValue(this.firstItem) == val) return this.firstItem;
                 }

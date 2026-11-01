@@ -146,7 +146,6 @@ const ComponentValErrorFns = {
                     bubbles: true,
                     cancelable: true
                 });
-            console.log('dispatch error', this.Id, msg);
             let node = document.getElementById(this.Id);
             if (node) node.dispatchEvent(valErrorEvent);
             if (!skipEmit) this.$emit('error', { ctrlId: this.Id, msgId: msgId || this.Id, msg: msg });
@@ -154,7 +153,6 @@ const ComponentValErrorFns = {
         this.prevErrMsg = msg;
     },
     onErrorMsg(e) {
-        console.log('error',e.type, e?.target?.id)
         if (e instanceof Event) {
             e.stopPropagation();
             e = e.valError;

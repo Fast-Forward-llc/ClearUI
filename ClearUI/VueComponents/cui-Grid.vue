@@ -102,9 +102,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 if (this.columnConfig) context.columns = this.columnConfig;
                 context.initColumnMap = context.initColumnMap ?? new Array(context.columns.length).fill(false);
             },
-            breakpoint() {
-                console.log('Grid.filterBy:', this.filterByFields);
-            },
             titleCase(str) {
                 return str.replace(/(?!^)([A-Z])(?!\s)/g, ' $1');
             },

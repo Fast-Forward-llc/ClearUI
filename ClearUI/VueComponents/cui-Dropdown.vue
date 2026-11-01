@@ -128,7 +128,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
         },
         watch: {
             open(newVal) {
-                console.log('open-newVal: ', newVal);
                 if (newVal) this.$refs.list.show();
                 else this.$refs.list.close();
             },
@@ -161,7 +160,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             },
             toggleDropdown(e) {
                 if (this.disabled || this.readonly) return;
-                console.log('click');
                 this.open = !this.open;
                 this.$emit('click', e);
             },
@@ -198,7 +196,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 return !this.textField ? item : item[this.textField];
             },
             itemFromValue(val) {
-                console.log("itemFromValue: ", val, !this.listItems);
                 if (this.firstItem) {
                     if (this.listItemValue(this.firstItem) == val) return this.firstItem;
                 }
@@ -248,7 +245,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             onFocusOut(e) {
                 let container = this.$refs.container;
                 let targetEl = e?.relatedTarget;
-                console.log('focusout: ', container, targetEl);
                 if (!targetEl || !container.contains(targetEl)) {
                     const blurEvent = new Event('blur', { bubbles: true });
                     this.onBlur(blurEvent);
@@ -368,10 +364,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 }
             },
             checkListPosition(entries) {
-                entries.forEach((entry) => {
-                    console.log('ratio:' + entry.intersectionRatio);
-                });
-
                 const popup = this.$refs.list;
                 const anchor = this.$refs.dropdown;
 
@@ -380,12 +372,9 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
 
                 const flippedToTop = rectPopup.bottom <= rectAnchor.top;
                 const flippedToBottom = rectPopup.top >= rectAnchor.bottom;
-                console.log(`popup.bottom:${rectPopup.bottom} anchor.top:${rectAnchor.top}`);
                 if (flippedToTop) {
-                    console.log("Popup is now above the anchor (block-start)");
                     popup.classList.add("anchored-top");
                 } else if (flippedToBottom) {
-                    console.log("Popup is now below the anchor (block-end)");
                     popup.classList.remove("anchored-top");
                 }
             },
@@ -397,7 +386,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
 
                 const anchoredTop = popupRect.top < anchorRect.top;
                 if (this.anchoredTop != anchoredTop) {
-                    console.log(`detectFlip - popupRect.top:${popupRect.top} anchorRect.top:${anchorRect.top}`);
                     this.$refs.list.classList.toggle("anchored-top", anchoredTop);
                     this.anchoredTop = anchoredTop;
                 }

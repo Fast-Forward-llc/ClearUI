@@ -130,7 +130,6 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                     if (this.uncheckedValue == null) {
                         if (newVal === true || newVal === false) this.__uncheckedValue = !newVal;
                         else this.__uncheckedValue = null;
-                        console.log("__uncheckedValue:" + this.__uncheckedValue);
                     }
                 },
                 immediate: true

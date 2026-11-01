@@ -9,8 +9,9 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             role="menu"
             tabindex="-1"
             v-on:keydown="onKeydown"
-            v-on:focusout="onFocusOut">
-        <slot></slot>
+            v-on:focusout="onFocusOut"
+            aria-live="polite">
+        <slot :id="id" :item="item" :itemElementType="itemElementType" :parentTag="parentTag"></slot>
     </dialog>
 </template>
 
@@ -22,6 +23,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             parentTag: { type: String, required: true },
             itemElementType: { type: String, default: 'li' },
             closeOnFocusOut: { type: Boolean, default: true },
+            item: null,
         },
         emits: ['open', 'close', 'changed', 'update:show', 'click'],
         data() {
@@ -303,7 +305,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
 
                 // Small delay to allow clicks to register
                 setTimeout(() => {
-                    if (!relatedTarget || !dialog.contains(relatedTarget)) {
+                    if (!relatedTarget || (!dialog.contains(relatedTarget) && !this.parentElement.contains(relatedTarget) && this.parentElement != relatedTarget)) {
                         if (this.isOpen) {
                             this.closeMenu();
                         }
