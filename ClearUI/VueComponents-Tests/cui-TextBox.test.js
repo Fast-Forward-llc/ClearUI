@@ -94,6 +94,72 @@ describe('cui-textbox', () => {
             expect(apply('999', 'abc')).toBe('');
         });
 
+        describe('numeric masks with sign and currency', () => {
+            it('supports a leading currency symbol', () => {
+                expect(apply('$###,##9', '1234')).toBe('$1,234');
+                expect(apply('$###,##9', '123')).toBe('$123');
+                expect(apply('$###,##9', 'abc')).toBe('');
+            });
+
+            it('supports a trailing currency symbol', () => {
+                expect(apply('###,##9$', '1234')).toBe('1,234$');
+                expect(apply('###,##9 €', '12')).toBe('12 €');
+            });
+
+            it('supports a trailing cents symbol', () => {
+                expect(apply('###,##9¢', '1234')).toBe('1,234¢');
+                expect(apply('##9¢', 'abc')).toBe('');
+            });
+
+            it('supports a leading minus only when a minus is typed', () => {
+                expect(apply('-###,##9', '1234')).toBe('1,234');
+                expect(apply('-###,##9', '-1234')).toBe('-1,234');
+                expect(apply('-###,##9', '-')).toBe('-');
+            });
+
+            it('combines minus and currency symbols', () => {
+                expect(apply('-$###,##9', '-1234')).toBe('-$1,234');
+                expect(apply('-$###,##9', '1234')).toBe('$1,234');
+            });
+        });
+
+        describe('###,###,##9', () => {
+            const mask = '###,###,##9';
+
+            it('returns only the digits for 3 or fewer digits', () => {
+                expect(apply(mask, '1')).toBe('1');
+                expect(apply(mask, '12')).toBe('12');
+                expect(apply(mask, '123')).toBe('123');
+            });
+
+            it('adds a comma after the third digit when there are more than 3 digits', () => {
+                expect(apply(mask, '1234')).toBe('1,234');
+                expect(apply(mask, '123456')).toBe('123,456');
+            });
+
+            it('adds a second comma when there are more than 6 digits', () => {
+                expect(apply(mask, '1234567')).toBe('1,234,567');
+                expect(apply(mask, '12345678')).toBe('12,345,678');
+                expect(apply(mask, '123456789')).toBe('123,456,789');
+            });
+
+            it('truncates digits beyond the mask length', () => {
+                expect(apply(mask, '1234567890')).toBe('123,456,789');
+            });
+
+            it('discards non-digit characters', () => {
+                expect(apply(mask, '1a2b3c4')).toBe('1,234');
+            });
+
+            it('does not double typed commas', () => {
+                expect(apply(mask, '123,456')).toBe('123,456');
+            });
+
+            it('returns an empty string when there are no digits', () => {
+                expect(apply(mask, 'abc')).toBe('');
+            });
+        });
+
         it('returns the value unchanged when no mask is set', () => {
             expect(apply(null, 'abc-123')).toBe('abc-123');
         });

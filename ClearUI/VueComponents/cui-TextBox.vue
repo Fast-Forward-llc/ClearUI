@@ -126,9 +126,35 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 this.$emit('input', e);
                 if (e?.detail == 'ForceEmit') this.emitValue(e?.target?.value, true, e);
             },
+            applyNumericMask(raw) {
+                const [, prefix, core, suffix] = this.numericMaskRegex.exec(this.mask);
+                const negative = prefix.includes('-') && /^[^0-9]*-/.test(raw);
+                const sign = (negative ? '-' : '');
+                const lead = sign + prefix.replace(/-/g, '');
+                const slots = [...core].filter(c => c === '#' || c === '9').length;
+                const digits = raw.replace(/[^0-9]/g, '').slice(0, slots);
+                if (!digits) return sign;
+                let skip = slots - digits.length;
+                let out = '';
+                let pending = '';
+                let di = 0;
+                for (const mc of core) {
+                    if (mc === '#' || mc === '9') {
+                        if (skip > 0) { skip--; continue; }
+                        out += pending + digits[di++];
+                        pending = '';
+                    } else if (out) {
+                        pending += mc;
+                    }
+                }
+                return lead + out + suffix;
+            },
             applyMask(raw) {
                 if (!this.mask || raw == null) return raw;
                 raw = raw.toString();
+                // Masks with an optional leading digit slot, digit slots and separators, plus an optional leading '-' and
+                // leading or trailing currency symbols, align digits from the right.
+                if (this.numericMaskRegex.test(this.mask)) return this.applyNumericMask(raw);
                 const matches = {
                     '9': (c) => /[0-9]/.test(c),
                     'a': (c) => /[A-Za-z]/.test(c),
@@ -220,6 +246,9 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             },
         },
         computed: {
+            numericMaskRegex() {
+                return /^([-$€£¥ ]*)(#(?:[#9,. ]*[#9])?)([$€£¥¢ ]*)$/;
+            },
             CurrValue: {
                 get() {
                     return this.currValue;
