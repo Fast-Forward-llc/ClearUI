@@ -15,14 +15,27 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
         props: {
             dataset: null,
             config: null,
+            deepWatch: { type: Boolean, default: false },
+            triggerOn: null,
+            disabled: { type: Boolean, default: false }
         },
         data() {
             return {
                 resultset: null,
+                processDataQueued: false,
             }
         },
         methods: {
+            QueueProcessData(dataset) {
+                if (this.processDataQueued || this.disabled) return;
+                this.processDataQueued = true;
+                this.$nextTick(() => {
+                    this.processDataQueued = false;
+                    this.ProcessData(dataset);
+                });
+            },
             ProcessData(newVal) {
+                if (this.disabled) return;
                 this.tmpData = deepCopy(newVal);
                 if (Array.isArray(newVal)) this.ProcessArray(this.tmpData);
                 else this.ProcessObject(this.tmpData);
@@ -37,21 +50,46 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             ProcessObject(data) {
                 if (!data) return;
                 if (typeof data != 'object') return;
-                console.log('ProcessObject',this.dataset);
+                console.log('ProcessObject', this.dataset);
                 let fields = Object.keys(this.iconfig);
                 fields.forEach((field) => {
-                    if (data[field] == undefined) return;
                     if (typeof this.iconfig[field] !== 'function') return;
-                    data[field] = this.iconfig[field](data[field]);
+                    if (field in data) this.ApplyFormatter(data, field, this.iconfig[field]);
+                    else if (field.includes('.')) this.ApplyPath(data, field.split('.'), this.iconfig[field]);
                 });
+            },
+            ApplyPath(target, path, formatter) {
+                if (!target || typeof target !== 'object') return;
+                if (Array.isArray(target)) {
+                    target.forEach(item => this.ApplyPath(item, path, formatter));
+                    return;
+                }
+                const [key, ...rest] = path;
+                if (!rest.length) {
+                    this.ApplyFormatter(target, key, formatter);
+                    return;
+                }
+                this.ApplyPath(target[key], rest, formatter);
+            },
+            ApplyFormatter(target, key, formatter) {
+                if (target[key] == undefined) return;
+                target[key] = formatter(target[key]);
             }
         },
         watch: {
+            triggerOn(newVal) {
+                if (this.disabled) return;
+                if (!newVal || this.triggerValue == newVal) {
+                    this.triggerValue = newVal;
+                    return;
+                }
+                this.triggerValue = newVal;
+                this.QueueProcessData(this.dataset);
+            },
             dataset: {
                 handler(newVal, oldVal) {
-                    this.$nextTick(()=>this.ProcessData(this.dataset));
+                    this.QueueProcessData(newVal);
                 },
-                deep: true,
                 immediate: true
             },
             config: {
@@ -62,14 +100,32 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 deep: true,
                 immediate: true
             }
-    },
-    setup() {
-            const iconfig = {qwerty:()=>console.log('qwerty')};
+        },
+        setup() {
+            const iconfig = { qwerty: () => console.log('qwerty') };
             console.log('setup:', iconfig);
             provide('_DataAdapter.Config_', iconfig);
             return {
-                iconfig 
+                iconfig
 
             };
+        },
+        created() {
+            this.$watch(
+                () => this.dataset?.length ?? 0,
+                (newLength, oldLength) => {
+                    this.QueueProcessData(this.dataset);
+                }
+            )
+            if (this.deepWatch) {
+                this.$watch(
+                    () => this.dataset,
+                    (newVal, oldVal) => {
+                        this.QueueProcessData(newVal);
+                    },
+                    { deep: true }
+                );
+            }
         }
-    };</script>
+    };
+</script>
