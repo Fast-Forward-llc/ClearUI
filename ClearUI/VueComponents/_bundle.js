@@ -30,6 +30,8 @@ import cui_VirtualScroll from './cui-VirtualScroll.vue';
 import cui_Accordion from './cui-Accordion.vue';
 import cui_Tabbed from './cui-Tabbed.vue';
 import cui_DateRange from './cui-DateRange.vue';
+import cui_DataAdapter from './cui-DataAdapter.vue';
+import cui_DataAdapterConfig from './cui-DataAdapterConfig.vue';
 
 
 const bundle = {
@@ -39,6 +41,9 @@ const bundle = {
     "cui-http-request": cui_httprequest,
     "cui-error-summary": cui_error_summary,
     "cui-popup-dialog": cui_popup_dialog,
+    "cui-date-range": cui_DateRange,
+    "cui-data-adapter": cui_DataAdapter,
+    "cui-data-adapter-config": cui_DataAdapterConfig,
     "cui-tree-node": cui_TreeNode,
     "cui-tree-list": cui_TreeList,
     "cui-checkbox": cui_Checkbox,

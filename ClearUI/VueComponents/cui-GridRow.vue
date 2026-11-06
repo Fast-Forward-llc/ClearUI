@@ -35,7 +35,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 tbody: tbody,
             }
         },
-        method: {
+        methods: {
             colScope(idx) {
                 if (this.scope == null) return null;
                 let s = this.scope?.toLowerCase();
