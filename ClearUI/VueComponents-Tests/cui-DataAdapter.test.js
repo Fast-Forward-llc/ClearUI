@@ -11,6 +11,8 @@ const upper = v => String(v).toUpperCase();
 const currency = v => '$' + Number(v).toFixed(2);
 
 const lastChange = wrapper => wrapper.emitted('change').at(-1)[0];
+const triggerSlot = { default: p => h('span', { class: 'trigger' }, p.trigger == null ? '' : String(p.trigger)) };
+const triggerText = wrapper => wrapper.find('.trigger').text();
 
 describe('cui-data-adapter', () => {
     describe('code-defined config', () => {
@@ -196,13 +198,15 @@ describe('cui-data-adapter', () => {
 
         it('batches multiple triggers in one tick into a single run', async () => {
             const wrapper = mount(CuiDataAdapter, {
-                props: { dataset: [{ name: 'a' }], config: { name: upper }, triggerOn: 1 }
+                props: { dataset: [{ name: 'a' }], config: { name: upper }, triggerOn: 1 },
+                slots: triggerSlot
             });
             await flushPromises();
             const count = wrapper.emitted('change').length;
             await wrapper.setProps({ dataset: [{ name: 'a' }, { name: 'b' }], triggerOn: 2 });
             await flushPromises();
             expect(wrapper.emitted('change').length).toBe(count + 1);
+            expect(triggerText(wrapper)).toBe('2');
         });
 
         it('detects nested changes when deepWatch is true', async () => {
@@ -232,36 +236,60 @@ describe('cui-data-adapter', () => {
     describe('triggerOn', () => {
         it('reprocesses when triggerOn goes from unset to a value', async () => {
             const wrapper = mount(CuiDataAdapter, {
-                props: { dataset: { name: 'a' }, config: { name: upper }, deepWatch: false }
+                props: { dataset: { name: 'a' }, config: { name: upper }, deepWatch: false },
+                slots: triggerSlot
             });
             await flushPromises();
+            expect(triggerText(wrapper)).toBe('');
             const count = wrapper.emitted('change').length;
             await wrapper.setProps({ triggerOn: 1 });
             await flushPromises();
             expect(wrapper.emitted('change').length).toBe(count + 1);
+            expect(triggerText(wrapper)).toBe('1');
         });
 
         it('reprocesses when the value changes to a different non-empty value', async () => {
             const dataset = { name: 'a' };
             const wrapper = mount(CuiDataAdapter, {
-                props: { dataset, config: { name: upper }, deepWatch: false, triggerOn: 1 }
+                props: { dataset, config: { name: upper }, deepWatch: false, triggerOn: 1 },
+                slots: triggerSlot
             });
             await flushPromises();
             const count = wrapper.emitted('change').length;
             await wrapper.setProps({ triggerOn: 2 });
             await flushPromises();
             expect(wrapper.emitted('change').length).toBe(count + 1);
+            expect(triggerText(wrapper)).toBe('2');
+            await wrapper.setProps({ triggerOn: 3 });
+            await flushPromises();
+            expect(triggerText(wrapper)).toBe('3');
         });
 
         it('does not reprocess when the new value is falsy', async () => {
             const wrapper = mount(CuiDataAdapter, {
-                props: { dataset: { name: 'a' }, config: { name: upper }, deepWatch: false, triggerOn: 1 }
+                props: { dataset: { name: 'a' }, config: { name: upper }, deepWatch: false, triggerOn: 1 },
+                slots: triggerSlot
             });
             await flushPromises();
             const count = wrapper.emitted('change').length;
             await wrapper.setProps({ triggerOn: 0 });
             await flushPromises();
             expect(wrapper.emitted('change').length).toBe(count);
+            expect(triggerText(wrapper)).toBe('0');
+        });
+
+        it('passes the trigger value to the default slot after processing', async () => {
+            const seen = [];
+            const wrapper = mount(CuiDataAdapter, {
+                props: { dataset: { name: 'a' }, config: { name: upper }, deepWatch: false },
+                slots: { default: p => { seen.push({ trigger: p.trigger, resultset: p.resultset }); return h('span'); } }
+            });
+            await flushPromises();
+            await wrapper.setProps({ triggerOn: 5 });
+            await flushPromises();
+            const last = seen.at(-1);
+            expect(last.trigger).toBe(5);
+            expect(last.resultset).toEqual({ name: 'A' });
         });
     });
 

@@ -4,7 +4,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
 -->
 <template>
     <div :id="`${(id ?? 'fileUploader'+cnt++)}-component`" class="cui-file-uploader" :class="`${name}-uploader`">
-        <input :id="id" ref="uploadInput" type="file" :name="name" v-on:change="selectFiles" v-bind="$attrs"/>
+        <input :id="id" ref="uploadInput" type="file" :name="name" v-on:change="selectFiles" v-bind="$attrs" :disabled="disabled || isActive"/>
         <slot :isActive="isActive" :reset="reset_fn" :error="error" :files="files" :progress="progress" :cancel="cancel_fn"></slot>
     </div>
 </template>
@@ -38,6 +38,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 files: null,
                 progress: 0,
                 abortController: null,
+                progressTimer: null,
             };
         },
         methods: {
@@ -47,6 +48,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             },
             reset_fn() {
                 if (this.abortController) this.abortController.abort();
+                this.stopSimulatedProgress();
                 this.progress = 0;
                 this.error = null;
                 this.fileBlob = null;
@@ -57,8 +59,9 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 this.$emit('error', null);
             },
             selectFiles(e) {
-                if (this.disabled) return;
+                if (this.disabled || this.isActive) return;
                 this.error = null;
+                this.progress = 0;
                 const selectedFiles = e.target.files;
                 if (!selectedFiles || selectedFiles.length === 0) {
                     this.error = 'No file selected.';
@@ -70,7 +73,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                 if (this.triggerOn == null) this.uploadFiles();
             },
             uploadFiles() {
-                if (this.disabled) return;
+                if (this.disabled || this.isActive) return;
                 if (!this.files || this.files.length === 0) {
                     this.error = 'No file selected.';
                     this.$emit('error', this.error);
@@ -104,6 +107,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                     if (!headers['X-Requested-With']) headers['X-Requested-With'] = 'fetch';
                     if (!headers['Authorization'] && token) headers['Authorization'] = token;
 
+                    this.startSimulatedProgress();
                     fetch(url, {
                         method: 'POST',
                         headers: headers,
@@ -119,6 +123,9 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                             return response.json();
                         })
                         .then(data => {
+                            this.stopSimulatedProgress();
+                            this.progress = 100;
+                            this.$emit('progress', this.progress);
                             this.$emit('response', data);
                             this.$emit('update:model-value', data);
                         })
@@ -307,11 +314,28 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                     }
                 }
             },
+            startSimulatedProgress() {
+                this.stopSimulatedProgress();
+                this.progress = 30;
+                this.$emit('progress', this.progress);
+                this.progressTimer = setInterval(() => {
+                    this.progress = Math.min(95, this.progress + 5);
+                    this.$emit('progress', this.progress);
+                    if (this.progress >= 95) this.stopSimulatedProgress();
+                }, 1000);
+            },
+            stopSimulatedProgress() {
+                if (this.progressTimer) {
+                    clearInterval(this.progressTimer);
+                    this.progressTimer = null;
+                }
+            },
             beginRequest() {
                 this.isActive = true;
                 this.$emit('begin-request');
             },
             endRequest() {
+                this.stopSimulatedProgress();
                 this.isActive = false;
                 this.$emit('update:is-active', false);
                 this.$emit('end-request');

@@ -47,6 +47,7 @@ A file input that uploads the selected file(s) to a web server using `fetch` and
 | body            | String/Object     | `null`          | Extra data sent as the `data` form field (JSON when `bodyFormat` is `json`). Sent with every chunk. |
 | bodyFormat      | String            | `'json'`        | `json` serializes `body` with `JSON.stringify`; otherwise sent as-is. |
 | disabled        | Boolean           | `false`         | Disables selecting and uploading. |
+| multiple        | Boolean           | `false`         | Allows selecting/uploading multiple files. |
 | triggerOn       | Any               | —               | When set, the upload does not start on selection; it starts when this changes to a truthy value. |
 | reset           | Any               | —               | Changing to a truthy value clears the selection, aborts any upload and resets state. |
 | chunkSize       | Number            | `null`          | Chunk size in bytes. When not null and greater than 0, chunked mode is used. |

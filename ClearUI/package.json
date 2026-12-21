@@ -1,6 +1,6 @@
 {
   "name": "@fast-forward-llc/clearui",
-  "version": "1.4.13",
+  "version": "1.4.14",
   "description": "Vue 3 UI component library",
   "repository": "https://github.com/Fast-Forward-llc/ClearUI",
   "main": "dist/clear-ui.cjs.js",
@@ -16,12 +16,15 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.1",
-    "@vue/test-utils": "^2.5.1",
+    "@vue/test-utils": "^2.4.11",
     "eslint": "^9.38.0",
+    "glob": "^15.0.9",
+    "js-beautify": "^1.14.9",
     "jsdom": "^30.1.2",
+    "minimatch": "^11.0.21",
     "vite": "^7.1.10",
     "vitest": "^5.0.3",
-    "vue": "^3.5.43"
+    "vue": "^3.5.48"
   },
   "peerDependencies": {
     "vue": "^3.5.43"

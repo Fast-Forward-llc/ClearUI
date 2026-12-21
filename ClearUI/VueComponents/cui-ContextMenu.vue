@@ -262,14 +262,12 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
 
                     case 'Enter':
                     case ' ':
-                        e.preventDefault();
                         if (target) {
                             this.selectItem(e,target);
                         }
                         break;
 
                     case 'Escape':
-                        e.preventDefault();
                         this.closeMenu();
                         break;
                 }

@@ -246,9 +246,10 @@ import { h, nextTick } from 'vue';
 /// Executes the callback on the next microtask tick, ensuring it runs after the current DOM updates and any pending microtasks.
 const nextTock = async function (callback) {
     if (!callback || typeof callback !== 'function') throw new Error('Callback must be a function');
-    await Promise.resolve()   // escape current Vue flush
-    await nextTick()          // schedule into the next flush
-    callback()                // runs with full reactive tracking
+    // Wait until the current JavaScript task and its microtasks finish.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await nextTick();          // schedule into the next flush
+    return callback();                // runs with full reactive tracking
 }
 
 const OverrideComponent = function(component, overrideFn) {

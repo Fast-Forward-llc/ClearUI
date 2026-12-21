@@ -5,7 +5,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
 <template>
     <div>
         <slot name="config" :config="iconfig"></slot>
-        <slot :resultset="resultset"></slot>
+        <slot :resultset="resultset" :trigger="triggerValue" ></slot>
     </div>
 </template>
 <script>
@@ -17,21 +17,26 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
             config: null,
             deepWatch: { type: Boolean, default: false },
             triggerOn: null,
-            disabled: { type: Boolean, default: false }
+            disabled: { type: Boolean, default: false },
         },
         data() {
             return {
                 resultset: null,
                 processDataQueued: false,
+                triggerValue: null
             }
         },
         methods: {
-            QueueProcessData(dataset) {
-                if (this.processDataQueued || this.disabled) return;
+            QueueProcessData(dataset, triggerVal) {
+                if (this.disabled) return;
+                if (triggerVal) this.pendingTrigger = triggerVal;
+                if (this.processDataQueued) return;
                 this.processDataQueued = true;
                 this.$nextTick(() => {
                     this.processDataQueued = false;
                     this.ProcessData(dataset);
+                    if (this.pendingTrigger) this.triggerValue = this.pendingTrigger;
+                    this.pendingTrigger = null;
                 });
             },
             ProcessData(newVal) {
@@ -83,8 +88,7 @@ Licensed under the MIT License. See LICENSE file in the project root for full li
                     this.triggerValue = newVal;
                     return;
                 }
-                this.triggerValue = newVal;
-                this.QueueProcessData(this.dataset);
+                this.QueueProcessData(this.dataset, newVal);
             },
             dataset: {
                 handler(newVal, oldVal) {
