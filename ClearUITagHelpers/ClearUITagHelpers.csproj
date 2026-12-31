@@ -11,11 +11,7 @@
 	  <Description>Razor Tag Helpers for use with ClearUI Vue Components</Description>
 	  <Title>ClearUI Tag Helpers</Title>
   </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.ViewFeatures" Version="2.3.15" />
-    <PackageReference Include="Microsoft.AspNetCore.Razor" Version="2.3.15" />
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
-  </ItemGroup>
-
+  <FrameworkReference Include="Microsoft.AspNetCore.App" />
+</ItemGroup>
 </Project>
