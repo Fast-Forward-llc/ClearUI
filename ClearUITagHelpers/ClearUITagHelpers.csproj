@@ -5,9 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  <PackageId>ClearUI-TagHelers</PackageId>
-	  <Version>1.0.1</Version>
+	  <Version>1.0.3</Version>
 	  <Authors>Phil Bird</Authors>
-	  <Company>Clear Way Solution</Company>
+	  <Company>Fast Forward, llc</Company>
 	  <Description>Razor Tag Helpers for use with ClearUI Vue Components</Description>
 	  <Title>ClearUI Tag Helpers</Title>
   </PropertyGroup>
