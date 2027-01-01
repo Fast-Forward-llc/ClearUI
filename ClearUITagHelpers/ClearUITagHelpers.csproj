@@ -4,12 +4,13 @@
     <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-	  <PackageId>ClearUI-TagHelers</PackageId>
+	  <PackageId>ClearUI-TagHelpers</PackageId>
 	  <Version>1.0.3</Version>
 	  <Authors>Phil Bird</Authors>
 	  <Company>Fast Forward, llc</Company>
 	  <Description>Razor Tag Helpers for use with ClearUI Vue Components</Description>
 	  <Title>ClearUI Tag Helpers</Title>
+	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
   <ItemGroup>
   <FrameworkReference Include="Microsoft.AspNetCore.App" />
